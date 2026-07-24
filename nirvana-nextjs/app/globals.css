@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-[11px] tracking-[0.16em] uppercase text-gold-dim font-semibold mb-1.5;
+  }
+  .page-title {
+    @apply font-serif text-[32px] font-medium tracking-tight;
+  }
+  .card {
+    @apply bg-white border border-line rounded-card shadow-card p-6;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-full text-[13.5px] font-semibold px-5 py-2.5 transition-colors;
+  }
+  .btn-gold {
+    @apply bg-ink text-gold-bright hover:bg-ink-soft;
+  }
+  .btn-outline {
+    @apply bg-white border border-line text-ink hover:border-gold;
+  }
+  .badge-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full text-[11.5px] font-semibold px-2.5 py-1;
+  }
+}
