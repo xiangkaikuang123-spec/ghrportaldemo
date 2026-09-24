@@ -7,355 +7,229 @@
 <style>
 
 html, body {
-
-    margin:0;
-    width:100vw;
-    height:100vh;
-    overflow:hidden;
-    font-family:"Segoe UI", Arial, sans-serif;
-
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
 }
-
 
 body {
-
-    background:#0078d7;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    color:white;
-
+    background: #0078d7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
 }
-
 
 /* Login screen */
 
 .login-screen {
-
-    position:absolute;
-    width:100%;
-    height:100%;
-
-    background:#0078d7;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    z-index:10;
-
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #0078d7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
 }
-
 
 .login-btn {
-
-    background:white;
-
-    color:#0078d7;
-
-    border:none;
-
-    padding:18px 50px;
-
-    font-size:22px;
-
-    border-radius:8px;
-
-    cursor:pointer;
-
-    font-weight:500;
-
+    background: white;
+    color: #0078d7;
+    border: none;
+    padding: 18px 50px;
+    font-size: 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
 }
-
 
 .login-btn:hover {
-
-    background:#eeeeee;
-
+    background: #eeeeee;
 }
 
-
-
-/* Update screen */
+/* Loading screen */
 
 .update-screen {
-
-    width:100vw;
-
-    height:100vh;
-
-    display:flex;
-
-    flex-direction:column;
-
-    justify-content:center;
-
-    align-items:center;
-
-    text-align:center;
-
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
 }
-
-
 
 /* Loading circle */
 
 .loader {
-
-    width:28px;
-
-    height:28px;
-
-    border:3px solid rgba(255,255,255,0.35);
-
-    border-top-color:white;
-
-    border-radius:50%;
-
-    animation:spin 1s linear infinite;
-
-    margin-bottom:40px;
-
+    width: 28px;
+    height: 28px;
+    border: 3px solid rgba(255,255,255,0.35);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 40px;
 }
 
-
-
 @keyframes spin {
-
     from {
-        transform:rotate(0deg);
+        transform: rotate(0deg);
     }
 
     to {
-        transform:rotate(360deg);
+        transform: rotate(360deg);
     }
-
 }
-
-
 
 .message {
-
-    font-size:22px;
-
-    line-height:1.8;
-
+    font-size: 22px;
+    line-height: 1.8;
 }
-
-
 
 .percent {
-
-    font-size:22px;
-
+    font-size: 22px;
 }
-
-
 
 .bottom {
-
-    position:absolute;
-
-    bottom:45px;
-
-    font-size:16px;
-
-    opacity:0.9;
-
+    position: absolute;
+    bottom: 45px;
+    font-size: 16px;
+    opacity: 0.9;
 }
-
-
-
-body.hideCursor {
-
-    cursor:none;
-
-}
-
 
 </style>
 
 </head>
 
-
 <body>
-
 
 <!-- LOGIN BUTTON -->
 
 <div class="login-screen" id="login">
 
-    <button class="login-btn" onclick="startUpdate()">
+    <button class="login-btn" onclick="startLoading()">
         Sign Up for GHR Payout News
     </button>
 
 </div>
 
 
-
-<!-- UPDATE PAGE -->
+<!-- LOADING PAGE -->
 
 <div class="update-screen">
 
+    <div class="loader" id="loader"></div>
 
-    <div class="loader"></div>
-
-
-    <div class="message">
-
+    <div class="message" id="message">
 
         <div>
-            Configuring Windows updates
+            Configuring Window Update
         </div>
-
 
         <div class="percent" id="percent">
             1% complete
         </div>
 
-
         <div>
-            Don't turn off your computer
+            Please wait...
         </div>
 
-
     </div>
-
 
     <div class="bottom">
-
-        Your PC will restart several times.
-
+        Redirecting automatically when complete.
     </div>
-
 
 </div>
 
 
-
 <script>
 
-
 let progress = 1;
-
 let timer;
 
+function startLoading() {
+
+    /* Hide login button */
+
+    document.getElementById("login").style.display = "none";
 
 
-function startUpdate(){
+    /*
+        Request fullscreen.
 
+        This works because the function is triggered
+        directly by the user's button click.
+    */
 
-    // Hide login button
+    const elem = document.documentElement;
 
-    document.getElementById("login").style.display="none";
+    if (elem.requestFullscreen) {
 
+        elem.requestFullscreen().catch(function() {
+            /* Fullscreen may be blocked by browser settings */
+        });
 
+    } else if (elem.webkitRequestFullscreen) {
 
-    // Fullscreen request (allowed because button was clicked)
+        /* Safari / older WebKit */
 
-    let elem=document.documentElement;
-
-
-    if(elem.requestFullscreen){
-
-        elem.requestFullscreen();
+        elem.webkitRequestFullscreen();
 
     }
 
 
+    /*
+        10-second loading.
 
-    // Start progress
+        100 steps × 100ms = approximately 10 seconds.
+    */
 
-    timer=setInterval(()=>{
-
+    timer = setInterval(function() {
 
         progress++;
 
-
-        document.getElementById("percent").innerHTML =
-        progress + "% complete";
-
+        document.getElementById("percent").textContent =
+            progress + "% complete";
 
 
-        if(progress>=100){
-
+        if (progress >= 100) {
 
             clearInterval(timer);
 
+            document.getElementById("percent").textContent =
+                "100% complete";
 
 
-            document.getElementById("percent").innerHTML =
-            "100% complete";
+            document.getElementById("message").innerHTML =
+                "<div>Loading complete</div>";
+
+            document.getElementById("loader").style.display =
+                "none";
 
 
+            /*
+                Redirect after loading finishes.
+            */
 
-            setTimeout(()=>{
+            setTimeout(function() {
 
+                window.location.href =
+                    "https://xiangkaikuang123-spec.github.io/durianportal/";
 
-                document.querySelector(".message").innerHTML =
-                `
-                <div>
-                Restarting...
-                </div>
-                `;
-
-
-
-                document.querySelector(".loader").style.display="none";
-
-
-            },3000);
-
+            }, 300);
 
         }
 
-
-    },800);
-
-
+    }, 100);
 
 }
 
-
-
-/* Disable right click */
-
-document.addEventListener("contextmenu", e=>{
-
-    e.preventDefault();
-
-});
-
-
-
-/* Block shortcuts */
-
-document.addEventListener("keydown",function(e){
-
-
-    if(
-
-        e.key==="F11" ||
-
-        e.key==="F12" ||
-
-        (e.ctrlKey && e.key==="u") ||
-
-        (e.ctrlKey && e.shiftKey && e.key==="I")
-
-    ){
-
-        e.preventDefault();
-
-    }
-
-
-});
-
-
-
 </script>
-
 
 </body>
 </html>
+```
